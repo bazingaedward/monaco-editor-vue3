@@ -1,4 +1,4 @@
-import { ref, onMounted, nextTick, onUnmounted, watch, defineComponent, openBlock, createElementBlock, createElementVNode, toDisplayString, normalizeStyle, createCommentVNode, computed, toRefs, unref, renderSlot, createBlock } from "vue";
+import { ref, onMounted, nextTick, onUnmounted, watch, markRaw, defineComponent, openBlock, createElementBlock, createElementVNode, toDisplayString, normalizeStyle, createCommentVNode, computed, toRefs, unref, renderSlot, createBlock } from "vue";
 import { editor } from "monaco-editor";
 const warnMsg = (msg) => {
   console.warn(`[MonacoEditorVue3]: ${msg}`);
@@ -154,7 +154,7 @@ const useCodeEditor = (props, emit) => {
         theme: props.theme,
         ...props.options
       };
-      editorInstance = editor.create(container.value, options);
+      editorInstance = markRaw(editor.create(container.value, options));
       setLoading({ progress: 80 });
       await executeHook("onCreated", editorInstance);
       editorInstance.onDidChangeModelContent((event) => {
@@ -283,7 +283,7 @@ const useDiffEditor = (props, emit) => {
         theme: props.theme,
         ...props.options
       };
-      editorInstance = editor.createDiffEditor(container.value, options);
+      editorInstance = markRaw(editor.createDiffEditor(container.value, options));
       setLoading({ progress: 70 });
       const originalModel = editor.createModel(props.original ?? "", props.language);
       const modifiedModel = editor.createModel(props.value ?? "", props.language);

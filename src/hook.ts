@@ -1,5 +1,5 @@
 import { editor } from 'monaco-editor';
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import { markRaw, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import type {
   CodeEditorProps,
   MonacoEditorProps,
@@ -117,7 +117,8 @@ export const useCodeEditor = (
         ...props.options,
       };
 
-      editorInstance = editor.create(container.value, options) as editor.IStandaloneCodeEditor;
+      // Keep Monaco's instance identity when consumers store it in a Vue ref.
+      editorInstance = markRaw(editor.create(container.value, options));
 
       setLoading({ progress: 80 });
       await executeHook('onCreated', editorInstance);
@@ -269,7 +270,7 @@ export const useDiffEditor = (
         ...props.options,
       };
 
-      editorInstance = editor.createDiffEditor(container.value, options) as editor.IStandaloneDiffEditor;
+      editorInstance = markRaw(editor.createDiffEditor(container.value, options));
 
       setLoading({ progress: 70 });
 

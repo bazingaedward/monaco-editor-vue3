@@ -156,7 +156,7 @@
           theme: props.theme,
           ...props.options
         };
-        editorInstance = monacoEditor.editor.create(container.value, options);
+        editorInstance = vue.markRaw(monacoEditor.editor.create(container.value, options));
         setLoading({ progress: 80 });
         await executeHook("onCreated", editorInstance);
         editorInstance.onDidChangeModelContent((event) => {
@@ -285,7 +285,7 @@
           theme: props.theme,
           ...props.options
         };
-        editorInstance = monacoEditor.editor.createDiffEditor(container.value, options);
+        editorInstance = vue.markRaw(monacoEditor.editor.createDiffEditor(container.value, options));
         setLoading({ progress: 70 });
         const originalModel = monacoEditor.editor.createModel(props.original ?? "", props.language);
         const modifiedModel = monacoEditor.editor.createModel(props.value ?? "", props.language);
