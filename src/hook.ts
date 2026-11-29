@@ -1,3 +1,4 @@
+import { prepareWorkers } from './workers';
 import { editor } from 'monaco-editor';
 import { markRaw, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import type {
@@ -117,6 +118,8 @@ export const useCodeEditor = (
         ...props.options,
       };
 
+      await prepareWorkers();
+      if (!container.value) return;
       // Keep Monaco's instance identity when consumers store it in a Vue ref.
       editorInstance = markRaw(editor.create(container.value, options));
 
@@ -270,6 +273,8 @@ export const useDiffEditor = (
         ...props.options,
       };
 
+      await prepareWorkers();
+      if (!container.value) return;
       editorInstance = markRaw(editor.createDiffEditor(container.value, options));
 
       setLoading({ progress: 70 });

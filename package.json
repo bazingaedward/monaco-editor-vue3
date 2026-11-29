@@ -20,7 +20,8 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
-    "dist/*.d.ts"
+    "dist/*.d.ts",
+    "workers"
   ],
   "scripts": {
     "dev": "vite",

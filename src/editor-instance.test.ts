@@ -1,4 +1,4 @@
-import { flushPromises, mount } from '@vue/test-utils';
+import { mount } from '@vue/test-utils';
 import { ref } from 'vue';
 import { expect, it, vi } from 'vitest';
 import CodeEditor from './CodeEditor.vue';
@@ -34,7 +34,7 @@ it('keeps the Monaco receiver when a cursor listener uses an editor stored in re
     },
   } });
   try {
-    await flushPromises();
+    await vi.waitFor(() => expect(saved.value).not.toBeNull());
     moveCursor();
     expect(instance.getScrolledVisiblePosition).toHaveBeenCalledWith(position);
     expect(instance.executeEdits).toHaveBeenCalledWith('', [edit]);
@@ -57,7 +57,7 @@ it('preserves the diff editor instance when its mount listener stores it in ref'
     onEditorDidMount(editor: typeof instance) { saved.value = editor; },
   } });
   try {
-    await flushPromises();
+    await vi.waitFor(() => expect(saved.value).not.toBeNull());
     expect(saved.value).toBe(instance);
   } finally {
     wrapper.unmount();

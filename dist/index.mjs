@@ -1,5 +1,26 @@
+var _a;
+const __VITE_WORKER_DEV__ = ((_a = import.meta.env) == null ? void 0 : _a.DEV) ?? null;
 import { ref, onMounted, nextTick, onUnmounted, watch, markRaw, defineComponent, openBlock, createElementBlock, createElementVNode, toDisplayString, normalizeStyle, createCommentVNode, computed, toRefs, unref, renderSlot, createBlock } from "vue";
 import { editor } from "monaco-editor";
+let reported = false;
+async function prepareWorkers() {
+  const development = typeof __VITE_WORKER_DEV__ === "undefined" ? false : __VITE_WORKER_DEV__;
+  if (development === null || typeof window === "undefined")
+    return;
+  const { getWorker: defaultWorker } = await import("../workers/index.mjs");
+  const environment = self.MonacoEnvironment ?? (self.MonacoEnvironment = {});
+  if (environment.getWorker === defaultWorker)
+    return;
+  const provider = typeof environment.getWorker === "function" ? "getWorker" : typeof environment.getWorkerUrl === "function" ? "getWorkerUrl" : void 0;
+  if (provider) {
+    if (development && !reported) {
+      console.info(`[MonacoEditorVue3] Using your MonacoEnvironment.${provider} for workers.`);
+      reported = true;
+    }
+    return;
+  }
+  environment.getWorker = defaultWorker;
+}
 const warnMsg = (msg) => {
   console.warn(`[MonacoEditorVue3]: ${msg}`);
 };
@@ -114,13 +135,13 @@ const useEditorState = () => {
 };
 const useEditorLifecycle = (hooks) => {
   const executeHook = async (hookName, ...args) => {
-    var _a;
+    var _a2;
     const hook = hooks == null ? void 0 : hooks[hookName];
     if (hook) {
       try {
         await hook(...args);
       } catch (error) {
-        (_a = hooks == null ? void 0 : hooks.onError) == null ? void 0 : _a.call(hooks, {
+        (_a2 = hooks == null ? void 0 : hooks.onError) == null ? void 0 : _a2.call(hooks, {
           code: "LIFECYCLE_ERROR",
           message: `Error in ${hookName} hook`,
           details: error instanceof Error ? error.message : String(error),
@@ -154,6 +175,9 @@ const useCodeEditor = (props, emit) => {
         theme: props.theme,
         ...props.options
       };
+      await prepareWorkers();
+      if (!container.value)
+        return;
       editorInstance = markRaw(editor.create(container.value, options));
       setLoading({ progress: 80 });
       await executeHook("onCreated", editorInstance);
@@ -283,6 +307,9 @@ const useDiffEditor = (props, emit) => {
         theme: props.theme,
         ...props.options
       };
+      await prepareWorkers();
+      if (!container.value)
+        return;
       editorInstance = markRaw(editor.createDiffEditor(container.value, options));
       setLoading({ progress: 70 });
       const originalModel = editor.createModel(props.original ?? "", props.language);

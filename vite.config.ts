@@ -14,13 +14,20 @@ export default defineConfig({
       fileName: 'index',
     },
     rollupOptions: {
-      external: ['monaco-editor', 'vue'],
-      output: {
+      external: ['monaco-editor', 'vue', '../workers/index.mjs'],
+      // The consumer's bundler resolves worker URLs against its own Monaco installation.
+      output: [{
+        format: 'es',
+        intro: 'const __VITE_WORKER_DEV__ = import.meta.env?.DEV ?? null;',
+      }, {
+        format: 'umd',
+        name: 'monaco-editor-vue3',
+        intro: 'const __VITE_WORKER_DEV__ = null;',
         globals: {
           'monaco-editor': 'monaco-editor',
           vue: 'Vue',
         },
-      },
+      }],
     },
   },
   plugins: [
@@ -33,6 +40,7 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
+      'monaco-editor-vue3/workers': path.resolve(__dirname, 'workers'),
       '@': path.resolve(__dirname, 'src'),
       'monaco-editor': path.resolve(__dirname, 'node_modules/monaco-editor/esm/vs/editor/editor.api.js'),
     },

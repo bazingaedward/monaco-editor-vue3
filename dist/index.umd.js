@@ -2,6 +2,26 @@
   typeof exports === "object" && typeof module !== "undefined" ? factory(exports, require("vue"), require("monaco-editor")) : typeof define === "function" && define.amd ? define(["exports", "vue", "monaco-editor"], factory) : (global = typeof globalThis !== "undefined" ? globalThis : global || self, factory(global["monaco-editor-vue3"] = {}, global.Vue, global["monaco-editor"]));
 })(this, function(exports2, vue, monacoEditor) {
   "use strict";
+  const __VITE_WORKER_DEV__ = null;
+  let reported = false;
+  async function prepareWorkers() {
+    const development = typeof __VITE_WORKER_DEV__ === "undefined" ? false : __VITE_WORKER_DEV__;
+    if (development === null || typeof window === "undefined")
+      return;
+    const { getWorker: defaultWorker } = await import("../workers/index.mjs");
+    const environment = self.MonacoEnvironment ?? (self.MonacoEnvironment = {});
+    if (environment.getWorker === defaultWorker)
+      return;
+    const provider = typeof environment.getWorker === "function" ? "getWorker" : typeof environment.getWorkerUrl === "function" ? "getWorkerUrl" : void 0;
+    if (provider) {
+      if (development && !reported) {
+        console.info(`[MonacoEditorVue3] Using your MonacoEnvironment.${provider} for workers.`);
+        reported = true;
+      }
+      return;
+    }
+    environment.getWorker = defaultWorker;
+  }
   const warnMsg = (msg) => {
     console.warn(`[MonacoEditorVue3]: ${msg}`);
   };
@@ -156,6 +176,9 @@
           theme: props.theme,
           ...props.options
         };
+        await prepareWorkers();
+        if (!container.value)
+          return;
         editorInstance = vue.markRaw(monacoEditor.editor.create(container.value, options));
         setLoading({ progress: 80 });
         await executeHook("onCreated", editorInstance);
@@ -285,6 +308,9 @@
           theme: props.theme,
           ...props.options
         };
+        await prepareWorkers();
+        if (!container.value)
+          return;
         editorInstance = vue.markRaw(monacoEditor.editor.createDiffEditor(container.value, options));
         setLoading({ progress: 70 });
         const originalModel = monacoEditor.editor.createModel(props.original ?? "", props.language);

@@ -366,7 +366,7 @@ declare module 'monaco-editor-vue3' {
 If you encounter build issues:
 
 1. **Webpack**: Ensure you're using `monaco-editor-webpack-plugin`
-2. **Vite**: Configure worker files properly (see our live demo)
+2. **Vite**: Import `CodeEditor` or `DiffEditor` from the package to use Monaco workers in development and production. TypeScript diagnostics and completion use the worker from your installed `monaco-editor` peer. To supply your own workers, set `self.MonacoEnvironment.getWorker` or `getWorkerUrl` before mounting the first editor. If both are present, Monaco calls `getWorker`. A development-only message identifies the custom provider once.
 3. **Rollup**: Use `rollup-plugin-monaco-editor` and `postcss` for CSS processing
 
 ## 🤝 Contributing

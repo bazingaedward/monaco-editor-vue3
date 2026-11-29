@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitepress';
 
 // https://vitepress.dev/reference/site-config
@@ -164,6 +165,13 @@ export default defineConfig({
   },
   base: '/monaco-editor-vue3/',
   vite: {
+    // The docs consume dist directly from this checkout instead of an installed package.
+    resolve: {
+      alias: {
+        'monaco-editor-vue3/workers': fileURLToPath(new URL('../../workers', import.meta.url)),
+        '../../monaco-editor': fileURLToPath(new URL('../../node_modules/monaco-editor', import.meta.url)),
+      },
+    },
     define: {
       global: 'globalThis',
     },
